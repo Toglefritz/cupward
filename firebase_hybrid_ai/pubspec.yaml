@@ -1,6 +1,6 @@
 name: firebase_hybrid_ai
 description: "A community-developed bridge between Flutter and the Firebase AI Logic hybrid inference SDKs"
-version: 0.0.2
+version: 0.0.3
 repository: https://github.com/Toglefritz/cupward/tree/main/firebase_hybrid_ai
 topics:
   - firebase

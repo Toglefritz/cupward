@@ -1,3 +1,7 @@
+## 0.0.2
+
+* Maintenance update. Add the automated release pipeline. There are no changes to the plugin API.
+
 ## 0.0.1
 
 * Initial release with support for the BOOKOO Themis Ultra coffee scale.
