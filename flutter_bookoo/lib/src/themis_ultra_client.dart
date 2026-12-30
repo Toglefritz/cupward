@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter_splendid_ble/central/models/exceptions/bluetooth_connection_exception.dart';
-import 'package:flutter_splendid_ble/central/models/exceptions/service_discovery_exception.dart';
 import 'package:flutter_splendid_ble/flutter_splendid_ble.dart';
 
 import 'exceptions/themis_bluetooth_unavailable_exception.dart';

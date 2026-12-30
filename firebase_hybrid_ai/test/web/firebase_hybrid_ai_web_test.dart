@@ -50,7 +50,7 @@ void main() {
     test('reports the availability resolved by LanguageModel.availability()', () async {
       // Arrange
       final JSObject languageModel = JSObject();
-      languageModel['availability'] = ((JSAny? options) => Future<JSAny?>.value('downloadable'.toJS).toJS).toJS;
+      languageModel['availability'] = ((JSAny? options) => Future<JSAny?>.syncValue('downloadable'.toJS).toJS).toJS;
       globalContext[globalName] = languageModel;
 
       // Act
@@ -68,7 +68,7 @@ void main() {
       final JSObject languageModel = JSObject();
       languageModel['availability'] = ((JSAny? options) {
         receivedOptions = options;
-        return Future<JSAny?>.value('available'.toJS).toJS;
+        return Future<JSAny?>.syncValue('available'.toJS).toJS;
       }).toJS;
       globalContext[globalName] = languageModel;
 

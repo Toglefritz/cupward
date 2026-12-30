@@ -10,7 +10,6 @@ import 'dart:async';
 
 import 'package:flutter_bookoo/flutter_bookoo.dart';
 import 'package:flutter_splendid_ble/central/central_platform_interface.dart';
-import 'package:flutter_splendid_ble/central/models/exceptions/bluetooth_write_exception.dart';
 import 'package:flutter_splendid_ble/flutter_splendid_ble.dart';
 import 'package:flutter_test/flutter_test.dart';
 
