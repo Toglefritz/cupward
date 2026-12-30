@@ -1,0 +1,88 @@
+name: Release firebase_hybrid_ai
+
+# Manual release pipeline. Run it from the Actions tab on the main branch.
+#
+# 1. validate: runs firebase_hybrid_ai/tool/prepare_release.dart (version and changelog checks, analyze, test, and
+#    `flutter pub publish --dry-run`) for the version in firebase_hybrid_ai/pubspec.yaml.
+# 2. release: tag the commit as firebase_hybrid_ai-v<version>, run publish-firebase_hybrid_ai.yml at that tag, then create the GitHub
+#    release.
+#
+# pub.dev only accepts a publish from a run whose ref is the release tag, so the tag has to exist before the publish
+# happens. If publishing fails, the tag created by this run is deleted again.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: release-firebase_hybrid_ai
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    defaults:
+      run:
+        working-directory: firebase_hybrid_ai
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version from pubspec.yaml
+        id: version
+        run: echo "version=$(grep '^version:' pubspec.yaml | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      # Checks version and changelog consistency, that the tag is unused, static analysis, the test suite, and the
+      # publish dry run. It exits non-zero if any of them fails.
+      - name: Prepare release checks
+        run: dart tool/prepare_release.dart
+
+  release:
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: firebase_hybrid_ai-v${{ needs.validate.outputs.version }}
+      VERSION: ${{ needs.validate.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create and push the tag
+        run: |
+          git tag "$TAG"
+          git push origin "$TAG"
+
+      - name: Publish to pub.dev
+        run: |
+          gh workflow run publish-firebase_hybrid_ai.yml --ref "$TAG"
+          # Wait for the dispatched run to appear, then follow it to completion.
+          RUN_ID=""
+          for _ in $(seq 1 30); do
+            RUN_ID=$(gh run list --workflow publish-firebase_hybrid_ai.yml --branch "$TAG" --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId')
+            [ -n "$RUN_ID" ] && break
+            sleep 5
+          done
+          [ -n "$RUN_ID" ] || { echo "::error::The publish run did not start."; exit 1; }
+          gh run watch "$RUN_ID" --exit-status
+
+      - name: Create the GitHub release
+        run: |
+          awk -v v="$VERSION" '/^## /{p=($0=="## "v || index($0,"["v"]")>0); next} p' firebase_hybrid_ai/CHANGELOG.md > release_notes.md
+          gh release create "$TAG" --verify-tag --title "firebase_hybrid_ai $VERSION" --notes-file release_notes.md
+
+      - name: Remove the tag if publishing failed
+        if: failure()
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            git push origin --delete "$TAG" || true
+          fi
