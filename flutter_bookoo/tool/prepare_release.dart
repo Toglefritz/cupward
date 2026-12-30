@@ -9,7 +9,7 @@
 /// Performs these steps and prints a summary:
 /// 1. Version consistency: the `pubspec.yaml` version and the newest
 ///    `CHANGELOG.md` heading must agree, the changelog entry must not be
-///    empty, and the release tag (`flutter_bookoo-v<version>`) must not already exist on
+///    empty, and the release tag (`v<version>`) must not already exist on
 ///    the `origin` remote.
 /// 2. Static analysis: runs `flutter analyze --no-fatal-infos`, the same
 ///    command used by CI.
@@ -173,7 +173,7 @@ Future<StepResult> _checkVersions() async {
   final String? changelog = read('CHANGELOG.md', RegExp(r'^##\s*\[?v?([^\]\s]+)', multiLine: true));
 
   details.add(
-    '${_green('●')} ${'pubspec.yaml'.padRight(36)} ${pubspec ?? _red('not found')}',
+    '${_green('●')} ${'pubspec.yaml'.padRight(22)} ${pubspec ?? _red('not found')}',
   );
   if (pubspec == null) {
     ok = false;
@@ -184,7 +184,7 @@ Future<StepResult> _checkVersions() async {
     ok = false;
   }
   details.add(
-    '${changelogMatches ? _green('✔') : _red('✘')} ${'CHANGELOG.md (newest)'.padRight(36)} ${changelog ?? _red('not found')}',
+    '${changelogMatches ? _green('✔') : _red('✘')} ${'CHANGELOG.md (newest)'.padRight(22)} ${changelog ?? _red('not found')}',
   );
 
   // The newest changelog section must contain at least one entry.
@@ -209,17 +209,17 @@ Future<StepResult> _checkVersions() async {
       'ls-remote',
       '--tags',
       'origin',
-      'refs/tags/flutter_bookoo-v$pubspec',
+      'refs/tags/v$pubspec',
     ]);
     if (tag.exitCode != 0) {
-      details.add('${_yellow('▲')} could not check for tag flutter_bookoo-v$pubspec on origin');
+      details.add('${_yellow('▲')} could not check for tag v$pubspec on origin');
     } else if ((tag.stdout as String).trim().isNotEmpty) {
       ok = false;
       details.add(
-        '${_red('✘')} tag flutter_bookoo-v$pubspec already exists; bump the version in pubspec.yaml',
+        '${_red('✘')} tag v$pubspec already exists; bump the version in pubspec.yaml',
       );
     } else {
-      details.add('${_green('✔')} ${'tag flutter_bookoo-v$pubspec'.padRight(36)} not yet used');
+      details.add('${_green('✔')} ${'tag v$pubspec'.padRight(22)} not yet used');
     }
   }
 
@@ -319,10 +319,7 @@ Future<StepResult> _runPublishDryRun() async {
 
   // Pub prints the problem list after a "Package has N warning(s)" or
   // "...error(s)" line; surface the lines that carry '*' bullets.
-  final List<String> problems = lines
-      .where((l) => l.trimLeft().startsWith('* '))
-      .map((l) => l.trim())
-      .toList();
+  final List<String> problems = lines.where((l) => l.trimLeft().startsWith('* ')).map((l) => l.trim()).toList();
   final String archive = lines.firstWhere(
     (l) => l.startsWith('Total compressed archive size'),
     orElse: () => '',

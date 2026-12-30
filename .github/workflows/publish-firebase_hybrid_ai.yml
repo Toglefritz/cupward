@@ -4,13 +4,13 @@ name: Publish firebase_hybrid_ai to pub.dev
 # a failed publish: choose the release tag under "Use workflow from". Runs from a branch are rejected.
 #
 # pub.dev must have automated publishing enabled for the firebase_hybrid_ai package with the tag pattern
-# `firebase_hybrid_ai-v{{version}}` and with `workflow_dispatch` events allowed.
+# `v{{version}}` and with `workflow_dispatch` events allowed.
 on:
   workflow_dispatch:
 
 jobs:
   publish:
-    if: startsWith(github.ref, 'refs/tags/firebase_hybrid_ai-v')
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
       id-token: write
@@ -28,7 +28,7 @@ jobs:
       - name: Check the tag matches the pubspec version
         run: |
           PUBSPEC_VERSION=$(grep '^version:' pubspec.yaml | awk '{print $2}')
-          [ "${GITHUB_REF_NAME#firebase_hybrid_ai-v}" = "$PUBSPEC_VERSION" ] \
+          [ "${GITHUB_REF_NAME#v}" = "$PUBSPEC_VERSION" ] \
             || { echo "::error::Tag $GITHUB_REF_NAME does not match pubspec version $PUBSPEC_VERSION."; exit 1; }
 
       - name: Authenticate with pub.dev using the GitHub OIDC token

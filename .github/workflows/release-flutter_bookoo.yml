@@ -4,7 +4,7 @@ name: Release flutter_bookoo
 #
 # 1. validate: runs flutter_bookoo/tool/prepare_release.dart (version and changelog checks, analyze, test, and
 #    `flutter pub publish --dry-run`) for the version in flutter_bookoo/pubspec.yaml.
-# 2. release: tag the commit as flutter_bookoo-v<version>, run publish-flutter_bookoo.yml at that tag, then create the GitHub
+# 2. release: tag the commit as v<version>, run publish-flutter_bookoo.yml at that tag, then create the GitHub
 #    release.
 #
 # pub.dev only accepts a publish from a run whose ref is the release tag, so the tag has to exist before the publish
@@ -52,7 +52,7 @@ jobs:
       actions: write
     env:
       GH_TOKEN: ${{ github.token }}
-      TAG: flutter_bookoo-v${{ needs.validate.outputs.version }}
+      TAG: v${{ needs.validate.outputs.version }}
       VERSION: ${{ needs.validate.outputs.version }}
     steps:
       - uses: actions/checkout@v4
